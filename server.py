@@ -1,4 +1,6 @@
+import argparse
 import json
+import os
 import struct
 import subprocess
 from threading import BoundedSemaphore
@@ -63,7 +65,7 @@ class Handler(BaseHTTPRequestHandler):
             result = subprocess.run(
                 ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "6"],
                 input=data, capture_output=True, timeout=20, check=True,
-                env={"OMP_THREAD_LIMIT": "1"},
+                env={**os.environ, "OMP_THREAD_LIMIT": "1"},
             )
         except (OSError, subprocess.SubprocessError):
             self.send_error(422, "Screenshot could not be read.")
@@ -130,4 +132,13 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    ThreadingHTTPServer(("0.0.0.0", 3000), Handler).serve_forever()
+    parser = argparse.ArgumentParser(description="Run the PostLab web server.")
+    parser.add_argument("--host", default="0.0.0.0", help="Interface to bind (default: all interfaces).")
+    parser.add_argument("--port", type=int, default=3000, help="Port to listen on (default: 3000).")
+    args = parser.parse_args()
+    with ThreadingHTTPServer((args.host, args.port), Handler) as server:
+        print(f"PostLab is running at http://localhost:{server.server_port}", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass

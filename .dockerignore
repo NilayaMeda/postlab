@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!requirements.txt
+!analytics.py
+!linkedin_import.py
+!server.py
+!app.js
+!index.html
+!media.mjs
+!model.mjs
+!styles.css
